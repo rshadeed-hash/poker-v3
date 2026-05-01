@@ -1,0 +1,302 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+#pk{background:#0a2e1a;border-radius:16px;padding:1.25rem;color:#e8dfc0;font-family:'DM Mono',monospace;min-height:600px;}
+h1{font-family:'Playfair Display',serif;font-size:20px;text-align:center;color:#d4af5a;letter-spacing:2px;margin-bottom:1rem;}
+.stats{display:flex;gap:8px;justify-content:center;margin-bottom:1rem;flex-wrap:wrap;}
+.stat{background:rgba(0,0,0,0.3);border:0.5px solid #3a6b42;border-radius:8px;padding:5px 12px;font-size:11px;color:#a8c5a0;text-align:center;}
+.stat span{display:block;color:#d4af5a;font-size:14px;font-weight:500;}
+.table{background:#0f3d20;border-radius:60px;border:3px solid #1e5c2e;padding:1rem;margin:0.75rem 0;min-height:160px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.community{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:74px;align-items:center;}
+.pot{font-size:12px;color:#d4af5a;letter-spacing:1px;}
+.hand{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:74px;align-items:center;}
+.card{width:52px;height:72px;background:#fff;border-radius:7px;border:0.5px solid #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:deal .2s ease-out;color:#111;}
+.card.red{color:#c0392b;}
+.card.back{background:repeating-linear-gradient(45deg,#1a4a2e,#1a4a2e 4px,#163d24 4px,#163d24 8px);border:2px solid #d4af5a;}
+.card.dim{opacity:0.45;}
+.card-r{font-size:14px;font-family:'Playfair Display',serif;}
+.card-s{font-size:12px;}
+@keyframes deal{from{transform:scale(0.7) translateY(-10px);opacity:0;}to{transform:none;opacity:1;}}
+.players-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0.5rem 0;}
+.player-box{background:rgba(0,0,0,0.35);border:0.5px solid #3a6b42;border-radius:10px;padding:8px 12px;font-size:11px;color:#a8c5a0;text-align:center;min-width:90px;}
+.player-box.active{border-color:#d4af5a;color:#d4af5a;}
+.player-box.folded{opacity:0.35;}
+.player-box.winner{border-color:#27ae60;color:#2ecc71;}
+.player-box .pname{font-weight:500;font-size:12px;margin-bottom:2px;}
+.player-box .pchips{color:#d4af5a;font-size:13px;}
+.player-box .pbet{color:#e8a090;font-size:11px;min-height:14px;}
+.player-box .phand{display:flex;gap:3px;justify-content:center;margin-top:4px;}
+.pcard{width:26px;height:36px;background:#fff;border-radius:4px;border:0.5px solid #bbb;display:flex;align-items:center;justify-content:center;font-size:9px;color:#111;}
+.pcard.red{color:#c0392b;}
+.pcard.back{background:repeating-linear-gradient(45deg,#1a4a2e,#1a4a2e 3px,#163d24 3px,#163d24 6px);border:1.5px solid #d4af5a;}
+.message{text-align:center;font-family:'Playfair Display',serif;font-size:16px;min-height:24px;color:#d4af5a;margin:0.5rem 0;}
+.message.bad{color:#e8a090;}
+.message.good{color:#2ecc71;}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0.75rem 0;}
+button{font-family:'DM Mono',monospace;font-size:12px;padding:8px 16px;border-radius:8px;border:0.5px solid #3a6b42;background:rgba(255,255,255,0.06);color:#e8dfc0;cursor:pointer;transition:background .15s,transform .1s;}
+button:hover{background:rgba(255,255,255,0.14);}
+button:active{transform:scale(0.97);}
+button:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+button.primary{background:#d4af5a;color:#0a2e1a;border-color:#d4af5a;font-weight:500;}
+button.primary:hover{background:#e5c46a;}
+button.danger{border-color:#c0392b;color:#e8a090;}
+button.danger:hover{background:rgba(192,57,43,0.2);}
+.raise-row{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:4px;}
+.raise-row input{width:90px;font-family:'DM Mono',monospace;font-size:12px;padding:6px 10px;border-radius:8px;border:0.5px solid #3a6b42;background:rgba(0,0,0,0.4);color:#e8dfc0;}
+.area-label{font-size:10px;color:#6a9970;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;text-align:center;}
+</style>
+
+<div id="pk">
+<h1>♠ TEXAS HOLD'EM ♥</h1>
+<div class="stats">
+  <div class="stat">Your chips<span id="s-chips">$1000</span></div>
+  <div class="stat">Pot<span id="s-pot">$0</span></div>
+  <div class="stat">Blind<span id="s-blind">$10/$20</span></div>
+  <div class="stat">Hand<span id="s-hand">-</span></div>
+</div>
+
+<div class="players-row" id="opp-row"></div>
+
+<div class="table">
+  <div class="area-label">Community cards</div>
+  <div class="community" id="community"></div>
+  <div class="pot" id="pot-label">Pot: $0</div>
+</div>
+
+<div class="area-label" style="margin-top:4px;">Your hand</div>
+<div class="hand" id="player-hand"></div>
+
+<div class="message" id="message">Press "New Hand" to start!</div>
+
+<div class="controls" id="ctrl-deal">
+  <button class="primary" onclick="newHand()">New Hand</button>
+</div>
+<div class="controls" id="ctrl-action" style="display:none">
+  <button onclick="doFold()" class="danger">Fold</button>
+  <button onclick="doCheck()" id="btn-check">Check</button>
+  <button onclick="doCall()" id="btn-call">Call $0</button>
+  <button onclick="doRaise()" id="btn-raise">Raise</button>
+</div>
+<div class="raise-row" id="raise-row" style="display:none">
+  <input type="number" id="raise-amt" min="0" step="10" value="40">
+  <button onclick="confirmRaise()" class="primary">Confirm raise</button>
+  <button onclick="document.getElementById('raise-row').style.display='none'">Cancel</button>
+</div>
+</div>
+
+<script>
+const SUITS=['♠','♥','♦','♣'],RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const RANK_VAL={2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,J:11,Q:12,K:13,A:14};
+let deck=[],community=[],playerCards=[],opps=[],pot=0,bigBlind=20,playerChips=1000,handNum=0;
+let currentBet=0,playerBet=0,street=0,dealerIdx=0,actionIdx=0,playerFolded=false;
+
+function buildDeck(){deck=[];for(let s of SUITS)for(let r of RANKS)deck.push({r,s});shuffle(deck);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+function deal(){return deck.pop();}
+function isRed(s){return s==='♥'||s==='♦';}
+
+function cardHTML(c,hidden=false,small=false){
+  if(hidden)return small?`<div class="pcard back"></div>`:`<div class="card back"></div>`;
+  const r=isRed(c.s);
+  if(small)return `<div class="pcard${r?' red':''}">${c.r}${c.s}</div>`;
+  return `<div class="card${r?' red':''}"><div class="card-r">${c.r}</div><div class="card-s">${c.s}</div></div>`;
+}
+
+function initOpps(){
+  opps=[
+    {name:'Alice',chips:950,cards:[],bet:0,folded:false,allIn:false},
+    {name:'Bob',chips:1100,cards:[],bet:0,folded:false,allIn:false},
+    {name:'Carol',chips:800,cards:[],bet:0,folded:false,allIn:false},
+  ];
+}
+
+function renderAll(showOppCards=false){
+  document.getElementById('s-chips').textContent=`$${playerChips}`;
+  document.getElementById('s-pot').textContent=`$${pot}`;
+  document.getElementById('s-blind').textContent=`$${bigBlind/2}/$${bigBlind}`;
+  document.getElementById('pot-label').textContent=`Pot: $${pot}`;
+  document.getElementById('community').innerHTML=community.map(c=>cardHTML(c)).join('')||'<span style="color:#3a6b42;font-size:12px;">Waiting...</span>';
+  document.getElementById('player-hand').innerHTML=playerCards.map(c=>cardHTML(c)).join('');
+  const oppRow=document.getElementById('opp-row');
+  oppRow.innerHTML=opps.map((o,i)=>{
+    let cls='player-box';
+    if(o.folded)cls+=' folded';
+    else if(!playerFolded&&i===actionIdx&&street<4)cls+=' active';
+    const cards=o.cards.map(c=>cardHTML(c,!showOppCards,true)).join('');
+    return `<div class="${cls}">
+      <div class="pname">${o.name}</div>
+      <div class="pchips">$${o.chips}</div>
+      <div class="pbet">${o.bet>0?'Bet: $'+o.bet:''}</div>
+      <div class="phand">${cards}</div>
+    </div>`;
+  }).join('');
+}
+
+function setMsg(m,cls=''){const el=document.getElementById('message');el.textContent=m;el.className='message '+(cls||'');}
+function showCtrl(id){['ctrl-deal','ctrl-action'].forEach(x=>document.getElementById(x).style.display=x===id?'flex':'none');if(id!=='ctrl-action')document.getElementById('raise-row').style.display='none';}
+
+function newHand(){
+  handNum++;
+  buildDeck();
+  community=[];pot=0;playerFolded=false;playerBet=0;currentBet=0;street=0;
+  if(playerChips<=0){playerChips=1000;setMsg('Reloaded $1000 in chips!');}
+  initOpps();
+  playerCards=[deal(),deal()];
+  opps.forEach(o=>o.cards=[deal(),deal()]);
+  dealerIdx=handNum%opps.length;
+  const sbIdx=(dealerIdx+1)%opps.length;
+  const bbIdx=(dealerIdx+2)%opps.length;
+  postBlind(sbIdx,bigBlind/2);
+  postBlind(bbIdx,bigBlind);
+  currentBet=bigBlind;
+  actionIdx=(bbIdx+1)%opps.length;
+  document.getElementById('s-hand').textContent='#'+handNum;
+  renderAll();
+  setMsg('Pre-flop — your action');
+  showCtrl('ctrl-action');
+  updateButtons();
+}
+
+function postBlind(idx,amt){
+  const o=opps[idx];const actual=Math.min(amt,o.chips);
+  o.chips-=actual;o.bet+=actual;pot+=actual;
+}
+
+function updateButtons(){
+  const toCall=currentBet-playerBet;
+  const chk=document.getElementById('btn-check');
+  const cal=document.getElementById('btn-call');
+  chk.disabled=toCall>0;
+  cal.disabled=toCall<=0||playerChips<=0;
+  if(toCall>0)cal.textContent=`Call $${Math.min(toCall,playerChips)}`;
+  else cal.textContent='Call';
+  document.getElementById('raise-amt').value=Math.min(currentBet*2,playerChips);
+  document.getElementById('raise-amt').max=playerChips;
+}
+
+function doFold(){playerFolded=true;showCtrl('ctrl-deal');setMsg('You folded.',cls='bad');oppPlayStreet(true);renderAll(true);}
+
+function doCheck(){
+  if(currentBet>playerBet)return;
+  playerBet=currentBet;
+  oppPlayStreet();
+}
+
+function doCall(){
+  const toCall=Math.min(currentBet-playerBet,playerChips);
+  playerChips-=toCall;pot+=toCall;playerBet+=toCall;
+  oppPlayStreet();
+}
+
+function doRaise(){document.getElementById('raise-row').style.display='flex';}
+
+function confirmRaise(){
+  let amt=parseInt(document.getElementById('raise-amt').value)||0;
+  amt=Math.max(currentBet+bigBlind,Math.min(amt,playerChips));
+  const add=amt-playerBet;
+  playerChips-=add;pot+=add;playerBet=amt;currentBet=amt;
+  document.getElementById('raise-row').style.display='none';
+  oppPlayStreet();
+}
+
+function oppAction(o){
+  if(o.folded||o.chips<=0)return;
+  const toCall=currentBet-o.bet;
+  const rand=Math.random();
+  if(toCall===0){
+    if(rand<0.25){
+      const raise=Math.min(currentBet+bigBlind*2,o.chips);
+      const add=raise-o.bet;o.chips-=add;pot+=add;o.bet=raise;currentBet=raise;
+    }
+  } else {
+    if(rand<0.2){o.folded=true;}
+    else{
+      const call=Math.min(toCall,o.chips);
+      o.chips-=call;pot+=call;o.bet+=call;
+      if(rand>0.75&&o.chips>bigBlind){
+        const raise=Math.min(currentBet+bigBlind*2,o.chips+o.bet);
+        const extra=raise-o.bet;if(extra>0){o.chips-=extra;pot+=extra;o.bet=raise;currentBet=raise;}
+      }
+    }
+  }
+}
+
+function oppPlayStreet(folded=false){
+  opps.forEach(o=>oppAction(o));
+  if(!folded) advanceStreet();
+}
+
+function advanceStreet(){
+  street++;
+  opps.forEach(o=>o.bet=0);playerBet=0;currentBet=0;
+  if(street===1){community=[deal(),deal(),deal()];setMsg('Flop');}
+  else if(street===2){community.push(deal());setMsg('Turn');}
+  else if(street===3){community.push(deal());setMsg('River');}
+  else{showdown();return;}
+  renderAll();
+  updateButtons();
+  showCtrl('ctrl-action');
+}
+
+function handRank(cards){
+  const all=cards;
+  const counts={};const suitMap={};
+  for(let c of all){counts[c.r]=(counts[c.r]||0)+1;(suitMap[c.s]=suitMap[c.s]||[]).push(RANK_VAL[c.r]);}
+  const vals=all.map(c=>RANK_VAL[c.r]).sort((a,b)=>b-a);
+  const groups=Object.values(counts).sort((a,b)=>b-a);
+  const flush=Object.values(suitMap).find(v=>v.length>=5);
+  const uniq=[...new Set(vals)].sort((a,b)=>b-a);
+  let straight=false,highStraight=0;
+  const sv=uniq.includes(14)?[...uniq,1]:uniq;
+  for(let i=0;i<=sv.length-5;i++){let run=1;for(let j=i+1;j<sv.length&&run<5;j++){if(sv[j]===sv[j-1]-1)run++;else break;}if(run>=5){straight=true;highStraight=sv[i];break;}}
+  if(flush&&straight)return[8,highStraight];
+  if(groups[0]===4)return[7,Math.max(...Object.entries(counts).filter(([,v])=>v===4).map(([k])=>RANK_VAL[k]))];
+  if(groups[0]===3&&groups[1]>=2)return[6,0];
+  if(flush)return[5,Math.max(...flush)];
+  if(straight)return[4,highStraight];
+  if(groups[0]===3)return[3,0];
+  if(groups[0]===2&&groups[1]===2)return[2,0];
+  if(groups[0]===2)return[1,Math.max(...Object.entries(counts).filter(([,v])=>v===2).map(([k])=>RANK_VAL[k]))];
+  return[0,vals[0]];
+}
+
+const HAND_NAMES=['High card','One pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
+
+function bestHand(hole,board){
+  const all=[...hole,...board];
+  let best=[-1,0];
+  for(let i=0;i<all.length-1;i++)for(let j=i+1;j<all.length;j++){
+    const five=all.filter((_,x)=>x!==i&&x!==j);
+    const r=handRank(five);
+    if(r[0]>best[0]||(r[0]===best[0]&&r[1]>best[1]))best=r;
+  }
+  return best;
+}
+
+function showdown(){
+  showCtrl('ctrl-deal');
+  if(playerFolded){setMsg('You folded. Opponents take the pot.','bad');renderAll(true);return;}
+  const active=opps.filter(o=>!o.folded);
+  if(active.length===0){playerChips+=pot;setMsg(`Everyone folded! You win $${pot}!`,'good');renderAll(true);return;}
+  const pRank=bestHand(playerCards,community);
+  let winner='you',winRank=pRank;
+  active.forEach(o=>{
+    const r=bestHand(o.cards,community);
+    if(r[0]>winRank[0]||(r[0]===winRank[0]&&r[1]>winRank[1])){winner=o.name;winRank=r;}
+  });
+  document.getElementById('s-hand').textContent=HAND_NAMES[pRank[0]];
+  if(winner==='you'){
+    playerChips+=pot;
+    setMsg(`You win $${pot} with ${HAND_NAMES[pRank[0]]}!`,'good');
+    const oppRow=document.getElementById('opp-row');
+    oppRow.querySelectorAll('.player-box:not(.folded)').forEach(el=>el.classList.add('winner'));
+  } else {
+    const wo=opps.find(o=>o.name===winner);if(wo)wo.chips+=pot;
+    setMsg(`${winner} wins with ${HAND_NAMES[winRank[0]]}. You had ${HAND_NAMES[pRank[0]]}.`,'bad');
+  }
+  renderAll(true);
+}
+
+initOpps();renderAll();
+</script>
